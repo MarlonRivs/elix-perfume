@@ -1,4 +1,5 @@
 import { MessageCircle, Mail, Phone, Music2, Camera, Share2 } from "lucide-react";
+import Image from "next/image";
 
 export default function NosostrosPage() {
   return (
@@ -30,13 +31,19 @@ export default function NosostrosPage() {
                 Nuestros expertos viajan por el mundo seleccionando las mejores materias primas para recrear con exactitud matemática las pirámides olfativas de las casas más icónicas.
               </p>
             </div>
-            <div className="relative aspect-square rounded-2xl overflow-hidden border border-elix-gold/30">
-               <div className="absolute inset-0 bg-elix-gold/5"></div>
-               <img 
-                src="https://images.unsplash.com/photo-1563170351-be8d1882fe67?auto=format&fit=crop&q=80" 
-                alt="Laboratorio" 
-                className="object-cover w-full h-full opacity-80"
-               />
+            <div className="relative p-8 rounded-2xl border border-elix-gold/20 bg-elix-card/20 backdrop-blur-sm flex flex-col justify-center space-y-4">
+               <div className="text-elix-gold/40 text-6xl font-display absolute top-4 right-6 select-none">"</div>
+               <p className="text-elix-gold font-display text-2xl leading-tight">
+                 La excelencia no es un acto, sino un hábito que cultivamos en cada gota.
+               </p>
+               <div className="space-y-2 pt-4 border-t border-elix-gold/10">
+                 <p className="text-elix-bone/60 text-sm uppercase tracking-widest">Laboratorio de Diseño</p>
+                 <div className="flex gap-1">
+                   {[1, 2, 3, 4, 5].map((i) => (
+                     <div key={i} className="w-1.5 h-1.5 rounded-full bg-elix-gold/40"></div>
+                   ))}
+                 </div>
+               </div>
             </div>
           </div>
 
