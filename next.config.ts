@@ -14,25 +14,42 @@ const supabaseHost = supabaseHostname();
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: supabaseHost
-      ? [
-          {
-            protocol: "https",
-            hostname: supabaseHost,
-            pathname: "/storage/v1/object/public/**",
-          },
-          {
-            protocol: "https",
-            hostname: supabaseHost,
-            pathname: "/storage/v1/object/sign/**",
-          },
-          {
-            protocol: "https",
-            hostname: supabaseHost,
-            pathname: "/storage/v1/render/image/**",
-          },
-        ]
-      : [],
+    remotePatterns: [
+      ...(supabaseHost
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: supabaseHost,
+              pathname: "/storage/v1/object/public/**",
+            },
+            {
+              protocol: "https" as const,
+              hostname: supabaseHost,
+              pathname: "/storage/v1/object/sign/**",
+            },
+            {
+              protocol: "https" as const,
+              hostname: supabaseHost,
+              pathname: "/storage/v1/render/image/**",
+            },
+          ]
+        : []),
+      {
+        protocol: "https" as const,
+        hostname: "212global.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https" as const,
+        hostname: "cdn.salla.sa",
+        pathname: "/**",
+      },
+      {
+        protocol: "https" as const,
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
+    ],
   },
 };
 
