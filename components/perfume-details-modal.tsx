@@ -120,20 +120,26 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
                 Acordes Principales
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {perfume.accordBars.map((bar) => (
-                  <div key={bar.name} className="space-y-1.5">
-                    <div className="flex justify-between items-center text-[10px] text-elix-bone/50 uppercase tracking-widest">
-                      <span>{bar.name}</span>
-                      <span>{bar.widthPct}%</span>
+                {perfume.accordBars.map((bar, index) => {
+                  // Calculate percentage based on position: 
+                  // First one gets ~100%, last one gets ~20%
+                  const calculatedPct = Math.max(20, 100 - (index * (80 / Math.max(1, perfume.accordBars.length - 1))));
+                  
+                  return (
+                    <div key={bar.name} className="space-y-1.5">
+                      <div className="flex justify-between items-center text-[10px] text-elix-bone/50 uppercase tracking-widest">
+                        <span>{bar.name}</span>
+                        <span>{calculatedPct.toFixed(0)}%</span>
+                      </div>
+                      <div className="h-2 w-full bg-elix-green/50 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full transition-all duration-1000 ease-out"
+                          style={{ width: `${calculatedPct}%`, backgroundColor: bar.hex }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 w-full bg-elix-green/50 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full transition-all duration-1000 ease-out"
-                        style={{ width: `${bar.widthPct}%`, backgroundColor: bar.hex }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 

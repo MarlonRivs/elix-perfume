@@ -49,6 +49,11 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
         pathname: "/**",
       },
+      {
+        protocol: "https" as const,
+        hostname: "www.myperfumeshop.qa",
+        pathname: "/**",
+      },
     ],
   },
 };
