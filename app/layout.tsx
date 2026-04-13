@@ -4,6 +4,7 @@ import "./globals.css";
 import { CartProvider } from "@/components/cart/cart-context";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Toaster } from "sonner";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -41,6 +42,12 @@ export default function RootLayout({
           <SiteHeader />
           <div className="flex flex-1 flex-col">{children}</div>
           <SiteFooter />
+          <Toaster 
+            position="bottom-left" 
+            toastOptions={{
+              className: "bg-elix-card border border-elix-gold/20 text-elix-bone font-display text-[12px]",
+            }}
+          />
         </CartProvider>
       </body>
     </html>

@@ -130,7 +130,7 @@ export function PerfumeCatalog({ initialPerfumes }: Props) {
           No se encontraron perfumes que coincidan con los filtros.
         </p>
       ) : (
-        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-2">
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-2">
           {filteredPerfumes.map((perfume) => (
             <ProductCard key={perfume.id} perfume={perfume} />
           ))}

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { X, Sparkles, Droplets, Wind, Layers } from "lucide-react";
 import type { CatalogPerfume } from "@/lib/types/database";
 import { pyramidSectionLabel } from "@/lib/perfume-pyramid";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 type Props = {
   perfume: CatalogPerfume;
@@ -15,6 +15,17 @@ type Props = {
 const PYRAMID_ORDER = ["top", "heart", "base"] as const;
 
 export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isOpen]);
+
   const pyramidSections = useMemo(() => {
     return PYRAMID_ORDER.filter(
       (k) => (perfume.pyramidByLevel[k]?.length ?? 0) > 0,
@@ -45,26 +56,27 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
       />
       
       {/* Modal Container */}
-      <div className="relative w-full max-w-5xl max-h-[90vh] overflow-hidden rounded-3xl border border-elix-gold/20 bg-elix-card shadow-2xl animate-in fade-in zoom-in duration-300">
+      <div className="relative w-full max-w-5xl h-full max-h-[90vh] overflow-hidden rounded-3xl border border-elix-gold/20 bg-elix-card shadow-2xl animate-in fade-in zoom-in duration-300 flex flex-col"
+           onClick={(e) => e.stopPropagation()}>
         
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute right-6 top-6 z-10 rounded-full bg-elix-green/50 p-2 text-elix-gold/70 hover:bg-elix-gold hover:text-elix-green transition-all"
+          className="absolute right-6 top-6 z-[110] rounded-full bg-elix-green/50 p-2 text-elix-gold/70 hover:bg-elix-gold hover:text-elix-green transition-all"
         >
           <X className="w-6 h-6" />
         </button>
 
-        <div className="flex flex-col lg:grid lg:grid-cols-[1fr_1.5fr] h-full overflow-y-auto lg:overflow-hidden">
+        <div className="flex flex-col lg:grid lg:grid-cols-[1fr_1.5fr] flex-1 overflow-y-auto custom-scrollbar">
           
           {/* Left Side: Image & Highlights */}
-          <div className="relative h-[400px] lg:h-auto bg-elix-green/30">
+          <div className="relative h-[300px] shrink-0 lg:h-auto bg-elix-green/30 lg:sticky lg:top-0">
             {imageUrl ? (
               <Image
                 src={imageUrl}
                 alt={perfume.name}
                 fill
-                className="object-contain p-12 drop-shadow-2xl"
+                className="object-contain p-8 lg:p-12 drop-shadow-2xl"
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
             ) : null}
@@ -72,7 +84,7 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
           </div>
 
           {/* Right Side: Details */}
-          <div className="flex flex-col p-8 sm:p-12 overflow-y-auto space-y-10">
+          <div className="flex flex-col p-6 sm:p-10 lg:p-12 space-y-8 lg:space-y-10">
             
             {/* Header */}
             <div className="space-y-3">

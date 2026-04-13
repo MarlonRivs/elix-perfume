@@ -50,8 +50,18 @@ export function ConsultForm({ lines, onSuccess }: Props) {
         throw new Error(data.error ?? "No se pudo enviar la solicitud.");
       }
       setStatus("ok");
-      setMessage("¡Solicitud enviada! Nos contactaremos pronto.");
+      setMessage("¡Solicitud enviada! Redirigiendo a WhatsApp...");
       
+      // WhatsApp redirection
+      const phone = "50377337519"; 
+      const itemsList = lines.map(l => `- ${l.name} (${l.sizeMl}ml) x${l.quantity}`).join("\n");
+      const total = lines.reduce((s, l) => s + l.price * l.quantity, 0);
+      
+      const waMessage = `Hola, mi nombre es ${customerName.trim()}.\n\nMe gustaría solicitar una consulta para los siguientes perfumes:\n\n${itemsList}${notes.trim() ? `\n\nNotas adicionales: ${notes.trim()}` : ""}\n\nQuedo atento(a) a su respuesta para coordinar los detalles.`;
+      
+      const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(waMessage)}`;
+      window.open(waUrl, "_blank");
+
       // Clear form
       setCustomerName("");
       setCustomerEmail("");
@@ -73,9 +83,9 @@ export function ConsultForm({ lines, onSuccess }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 gap-4">
-        <div className="space-y-1.5">
-          <label htmlFor="customer_name" className="text-[10px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4">
+        <div className="space-y-1">
+          <label htmlFor="customer_name" className="text-[9px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1 sm:text-[10px]">
             Nombre Completo
           </label>
           <input
@@ -86,13 +96,13 @@ export function ConsultForm({ lines, onSuccess }: Props) {
             autoComplete="name"
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
-            className="w-full rounded-xl border border-elix-gold/10 bg-elix-green/40 px-4 py-3 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60"
+            className="w-full rounded-xl border border-elix-gold/10 bg-elix-green/40 px-3 py-2 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60 sm:px-4 sm:py-3"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label htmlFor="customer_email" className="text-[10px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div className="space-y-1">
+            <label htmlFor="customer_email" className="text-[9px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1 sm:text-[10px]">
               Email
             </label>
             <input
@@ -104,11 +114,11 @@ export function ConsultForm({ lines, onSuccess }: Props) {
               autoComplete="email"
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
-              className="w-full rounded-xl border border-elix-gold/10 bg-elix-green/40 px-4 py-3 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60"
+              className="w-full rounded-xl border border-elix-gold/10 bg-elix-green/40 px-3 py-2 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60 sm:px-4 sm:py-3"
             />
           </div>
-          <div className="space-y-1.5">
-            <label htmlFor="customer_phone" className="text-[10px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1">
+          <div className="space-y-1">
+            <label htmlFor="customer_phone" className="text-[9px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1 sm:text-[10px]">
               WhatsApp
             </label>
             <input
@@ -120,23 +130,23 @@ export function ConsultForm({ lines, onSuccess }: Props) {
               autoComplete="tel"
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
-              className="w-full rounded-xl border border-elix-gold/10 bg-elix-green/40 px-4 py-3 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60"
+              className="w-full rounded-xl border border-elix-gold/10 bg-elix-green/40 px-3 py-2 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60 sm:px-4 sm:py-3"
             />
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="notes" className="text-[10px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1">
+        <div className="space-y-1">
+          <label htmlFor="notes" className="text-[9px] font-bold tracking-widest text-elix-gold/60 uppercase ml-1 sm:text-[10px]">
             Notas Especiales
           </label>
           <textarea
             id="notes"
             name="notes"
-            rows={2}
-            placeholder="Alguna preferencia o duda adicional..."
+            rows={1}
+            placeholder="Alguna preferencia..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full resize-none rounded-xl border border-elix-gold/10 bg-elix-green/40 px-4 py-3 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60"
+            className="w-full resize-none rounded-xl border border-elix-gold/10 bg-elix-green/40 px-3 py-2 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60 sm:px-4 sm:py-3 sm:rows-2"
           />
         </div>
       </div>
@@ -144,7 +154,7 @@ export function ConsultForm({ lines, onSuccess }: Props) {
       <button
         type="submit"
         disabled={status === "loading" || status === "ok"}
-        className={`group relative w-full overflow-hidden rounded-full py-4 text-sm font-bold tracking-[0.2em] uppercase transition-all active:scale-95 disabled:opacity-70 ${
+        className={`group relative w-full overflow-hidden rounded-full py-3 text-[10px] font-bold tracking-[0.2em] uppercase transition-all active:scale-95 disabled:opacity-70 sm:py-4 sm:text-sm ${
           status === "ok" 
             ? "bg-green-500 text-white" 
             : "bg-elix-gold text-elix-green hover:shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:bg-elix-bone"

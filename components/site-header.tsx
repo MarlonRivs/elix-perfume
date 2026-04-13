@@ -20,6 +20,15 @@ export function SiteHeader() {
   const [cartOpen, setCartOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    if (totalItems > 0) {
+      setIsAnimating(true);
+      const timer = setTimeout(() => setIsAnimating(false), 500);
+      return () => clearTimeout(timer);
+    }
+  }, [totalItems]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -104,12 +113,18 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-elix-gold/5 border border-elix-gold/20 transition-all hover:bg-elix-gold hover:border-elix-gold"
+              className={`group relative flex h-12 w-12 items-center justify-center rounded-full bg-elix-gold/5 border border-elix-gold/20 transition-all hover:bg-elix-gold hover:border-elix-gold ${
+                isAnimating ? "animate-bounce shadow-[0_0_20px_rgba(212,175,55,0.4)] scale-110" : ""
+              }`}
               aria-label="Abrir carrito"
             >
-              <ShoppingBag className="w-5 h-5 text-elix-gold transition-colors group-hover:text-elix-green" />
+              <ShoppingBag className={`w-5 h-5 text-elix-gold transition-colors group-hover:text-elix-green ${
+                isAnimating ? "animate-pulse" : ""
+              }`} />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 w-5 animate-in zoom-in items-center justify-center rounded-full bg-elix-bone text-[10px] font-black text-elix-green shadow-xl">
+                <span className={`absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-elix-bone text-[10px] font-black text-elix-green shadow-xl transition-all ${
+                  isAnimating ? "scale-125 bg-elix-gold text-elix-green" : "animate-in zoom-in"
+                }`}>
                   {totalItems > 99 ? "99+" : totalItems}
                 </span>
               )}
@@ -121,12 +136,16 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-elix-gold/30 bg-elix-gold/5 text-elix-gold"
+              className={`relative flex h-10 w-10 items-center justify-center rounded-full border border-elix-gold/30 bg-elix-gold/5 text-elix-gold transition-all ${
+                isAnimating ? "animate-bounce scale-110 border-elix-gold" : ""
+              }`}
               aria-label="Abrir carrito"
             >
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingBag className={`w-5 h-5 ${isAnimating ? "animate-pulse" : ""}`} />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-elix-gold text-[9px] font-bold text-elix-green">
+                <span className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-elix-gold text-[9px] font-bold text-elix-green transition-all ${
+                  isAnimating ? "scale-125" : ""
+                }`}>
                   {totalItems}
                 </span>
               )}

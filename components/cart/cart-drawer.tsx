@@ -15,6 +15,17 @@ export function CartDrawer({ open, onClose }: Props) {
   const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") handleClose();
@@ -86,7 +97,7 @@ export function CartDrawer({ open, onClose }: Props) {
               </p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-6 pb-20 sm:pb-0">
               {lines.map((line) => (
                 <div
                   key={line.perfumeId}
@@ -146,18 +157,18 @@ export function CartDrawer({ open, onClose }: Props) {
 
         {/* Footer */}
         {lines.length > 0 && (
-          <div className="border-t border-elix-gold/20 bg-elix-card/50 p-6 space-y-6">
+          <div className="mt-auto border-t border-elix-gold/20 bg-elix-card/50 p-4 space-y-3 sm:p-6 sm:space-y-6">
             <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold tracking-[0.3em] text-elix-gold uppercase">Inversión Total</p>
-                <p className="text-3xl font-display text-elix-bone tracking-tight">
+              <div className="space-y-0.5">
+                <p className="text-[9px] font-bold tracking-[0.3em] text-elix-gold uppercase sm:text-[10px]">Inversión Total</p>
+                <p className="text-xl font-display text-elix-bone tracking-tight sm:text-3xl">
                   ${totalPrice.toFixed(0)}
                 </p>
               </div>
-              <CreditCard className="w-8 h-8 text-elix-gold/20" />
+              <CreditCard className="w-5 h-5 text-elix-gold/20 sm:w-8 sm:h-8" />
             </div>
             
-            <div className="pt-2">
+            <div className="max-h-[35vh] overflow-y-auto pr-1 custom-scrollbar sm:max-h-none sm:overflow-visible sm:pr-0">
               <ConsultForm
                 lines={lines}
                 onSuccess={() => {
@@ -167,7 +178,7 @@ export function CartDrawer({ open, onClose }: Props) {
               />
             </div>
             
-            <p className="text-[10px] text-center text-elix-bone/30 uppercase tracking-widest italic">
+            <p className="text-[9px] text-center text-elix-bone/30 uppercase tracking-widest italic hidden sm:block">
               * El total final será confirmado durante la consulta personalizada.
             </p>
           </div>

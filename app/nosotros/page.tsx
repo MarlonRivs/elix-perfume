@@ -6,7 +6,16 @@ export default function NosostrosPage() {
     <div className="bg-elix-green min-h-screen">
       {/* Hero Section */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden border-b border-elix-gold/20">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-30 grayscale"></div>
+        <div className="absolute inset-0">
+          <Image 
+            src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&q=80" 
+            alt="Fondo Nosotros"
+            fill
+            priority
+            className="object-cover opacity-40 grayscale-[0.2]"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-elix-green/60 via-elix-green/20 to-elix-green"></div>
         <div className="relative z-10 text-center px-4">
           <h1 className="font-display text-5xl md:text-7xl text-elix-gold mb-4 drop-shadow-lg">
             Nuestra Esencia
@@ -90,16 +99,16 @@ export default function NosostrosPage() {
               <div className="space-y-6">
                 <div className="group">
                   <p className="text-[10px] uppercase tracking-[0.2em] text-elix-gold/60 mb-2">WhatsApp / Teléfono</p>
-                  <a href="tel:+573000000000" className="flex items-center gap-3 text-elix-bone text-lg hover:text-elix-gold transition-colors">
+                  <a href="tel:+50377337519" className="flex items-center gap-3 text-elix-bone text-lg hover:text-elix-gold transition-colors">
                     <Phone className="w-5 h-5 text-elix-gold/70" />
-                    <span>+57 300 000 0000</span>
+                    <span>+503 7733-7519</span>
                   </a>
                 </div>
                 <div className="group">
                   <p className="text-[10px] uppercase tracking-[0.2em] text-elix-gold/60 mb-2">Email</p>
                   <a href="mailto:contacto@elixperfume.com" className="flex items-center gap-3 text-elix-bone text-lg hover:text-elix-gold transition-colors">
                     <Mail className="w-5 h-5 text-elix-gold/70" />
-                    <span>contacto@elixperfume.com</span>
+                    <span>elix.perfume@gmail.com</span>
                   </a>
                 </div>
               </div>
@@ -127,7 +136,7 @@ export default function NosostrosPage() {
                   </span>
                   <span className="text-sm tracking-widest uppercase">Facebook</span>
                 </a>
-                <a href="https://wa.me/573000000000" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 text-elix-bone/80 hover:text-elix-gold transition-all group">
+                <a href="https://wa.me/50377337519" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 text-elix-bone/80 hover:text-elix-gold transition-all group">
                   <span className="w-10 h-10 rounded-full border border-elix-gold/20 flex items-center justify-center group-hover:border-elix-gold/50 group-hover:bg-elix-gold/5 transition-all">
                     <MessageCircle className="w-5 h-5" />
                   </span>
