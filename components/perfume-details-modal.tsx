@@ -1,20 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { X, Sparkles, Droplets, Wind, Layers } from "lucide-react";
+import { X, Sparkles, Droplets, Wind, Layers, ShoppingCart, Check } from "lucide-react";
 import type { CatalogPerfume } from "@/lib/types/database";
 import { pyramidSectionLabel } from "@/lib/perfume-pyramid";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useCart } from "@/components/cart/cart-context";
+import { toast } from "sonner";
 
 type Props = {
   perfume: CatalogPerfume;
+  allPerfumes?: CatalogPerfume[];
   isOpen: boolean;
   onClose: () => void;
 };
 
 const PYRAMID_ORDER = ["top", "heart", "base"] as const;
 
-export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
+export function PerfumeDetailsModal({ perfume: initialPerfume, allPerfumes, isOpen, onClose }: Props) {
+  const { addOrUpdate } = useCart();
+  const [currentPerfume, setCurrentPerfume] = useState(initialPerfume);
+
+  useEffect(() => {
+    setCurrentPerfume(initialPerfume);
+  }, [initialPerfume]);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -26,26 +36,47 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
     };
   }, [isOpen]);
 
+  const variants = useMemo(() => {
+    if (!allPerfumes) return [];
+    return allPerfumes
+      .filter(p => p.reference_perfume_id === currentPerfume.reference_perfume_id)
+      .sort((a, b) => a.size_ml - b.size_ml);
+  }, [allPerfumes, currentPerfume.reference_perfume_id]);
+
   const pyramidSections = useMemo(() => {
     return PYRAMID_ORDER.filter(
-      (k) => (perfume.pyramidByLevel[k]?.length ?? 0) > 0,
+      (k) => (currentPerfume.pyramidByLevel[k]?.length ?? 0) > 0,
     ).map((key) => ({
       key,
       label: pyramidSectionLabel(key),
-      notes: perfume.pyramidByLevel[key] ?? [],
+      notes: currentPerfume.pyramidByLevel[key] ?? [],
       icon: key === "top" ? Wind : key === "heart" ? Droplets : Layers,
     }));
-  }, [perfume.pyramidByLevel]);
+  }, [currentPerfume.pyramidByLevel]);
+
+  const handleAddToCart = () => {
+    addOrUpdate(currentPerfume.id, 1, {
+      name: currentPerfume.name,
+      price: currentPerfume.price,
+      sizeMl: currentPerfume.size_ml,
+    });
+    
+    toast.success(`${currentPerfume.name} añadido`, {
+      description: `1 un. de ${currentPerfume.size_ml}ml`,
+      icon: <Check className="w-4 h-4 text-elix-gold" />,
+      duration: 2000,
+    });
+  };
 
   if (!isOpen) return null;
 
-  const ref = perfume.reference_perfumes;
+  const ref = currentPerfume.reference_perfumes;
   const brandName = ref?.brands?.name ?? "Marca";
   const refName = ref?.name ?? "Referencia";
   const subtitle = `Inspirado en ${refName} — ${brandName}`;
-  const imageUrl = (perfume.perfume_images?.length ?? 0) > 1 
-    ? perfume.perfume_images![1].url 
-    : perfume.perfume_images?.[0]?.url ?? null;
+  const imageUrl = (currentPerfume.perfume_images?.length ?? 0) > 1 
+    ? currentPerfume.perfume_images![1].url 
+    : currentPerfume.perfume_images?.[0]?.url ?? null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 lg:p-8">
@@ -69,12 +100,12 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
 
         <div className="flex flex-col lg:grid lg:grid-cols-[1fr_1.5fr] flex-1 overflow-y-auto custom-scrollbar">
           
-          {/* Left Side: Image & Highlights */}
-          <div className="relative h-[300px] shrink-0 lg:h-auto bg-elix-green/30 lg:sticky lg:top-0">
+          {/* Left Side: Image & Highlights - Sticky on Desktop */}
+          <div className="relative h-[350px] shrink-0 lg:h-full lg:sticky lg:top-0 bg-elix-green/30">
             {imageUrl ? (
               <Image
                 src={imageUrl}
-                alt={perfume.name}
+                alt={currentPerfume.name}
                 fill
                 className="object-contain p-8 lg:p-12 drop-shadow-2xl"
                 sizes="(max-width: 1024px) 100vw, 40vw"
@@ -90,11 +121,11 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <h2 className="font-display text-4xl sm:text-5xl text-elix-gold leading-tight">
-                  {perfume.name}
+                  {currentPerfume.name}
                 </h2>
-                {perfume.gender && (
+                {currentPerfume.gender && (
                   <span className="text-[10px] uppercase tracking-widest border border-elix-gold/30 px-3 py-1 rounded-full text-elix-gold/80 bg-elix-gold/5">
-                    {perfume.gender}
+                    {currentPerfume.gender}
                   </span>
                 )}
               </div>
@@ -110,7 +141,7 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
                 El Carácter
               </h3>
               <p className="text-lg leading-relaxed text-elix-bone/80 font-light italic">
-                {perfume.description ?? "Una composición excepcional diseñada para elevar la presencia y el estilo personal."}
+                {currentPerfume.description ?? "Una composición excepcional diseñada para elevar la presencia y el estilo personal."}
               </p>
             </div>
 
@@ -120,10 +151,8 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
                 Acordes Principales
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {perfume.accordBars.map((bar, index) => {
-                  // Calculate percentage based on position: 
-                  // First one gets ~100%, last one gets ~20%
-                  const calculatedPct = Math.max(20, 100 - (index * (80 / Math.max(1, perfume.accordBars.length - 1))));
+                {currentPerfume.accordBars.map((bar, index) => {
+                  const calculatedPct = Math.max(20, 100 - (index * (80 / Math.max(1, currentPerfume.accordBars.length - 1))));
                   
                   return (
                     <div key={bar.name} className="space-y-1.5">
@@ -174,18 +203,52 @@ export function PerfumeDetailsModal({ perfume, isOpen, onClose }: Props) {
               </div>
             </div>
 
-            {/* Footer / Specs */}
-            <div className="pt-8 border-t border-elix-gold/10 flex flex-wrap items-center justify-between gap-6">
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold tracking-widest text-elix-gold/40 uppercase">Presentación</p>
-                <p className="text-2xl text-elix-bone font-display tracking-tight">
-                  {perfume.size_ml}ml <span className="text-sm text-elix-bone/40 font-sans tracking-normal italic">— Extracto de Perfume</span>
-                </p>
+            {/* Variants / Sizes Selection */}
+            {variants.length > 1 && (
+              <div className="space-y-4 pt-4 border-t border-elix-gold/10">
+                <h3 className="text-xs font-bold tracking-[0.3em] text-elix-gold uppercase">
+                  Presentaciones Disponibles
+                </h3>
+                <div className="flex flex-wrap gap-3">
+                  {variants.map((v) => (
+                    <button
+                      key={v.id}
+                      onClick={() => setCurrentPerfume(v)}
+                      className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
+                        currentPerfume.id === v.id
+                          ? "bg-elix-gold text-elix-green border-elix-gold"
+                          : "bg-elix-green/40 text-elix-bone/60 border-elix-gold/20 hover:border-elix-gold/50"
+                      }`}
+                    >
+                      {v.size_ml}ml
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-[10px] font-bold tracking-widest text-elix-gold/40 uppercase">Precio</p>
-                <p className="text-3xl text-elix-gold font-display tracking-tight">${perfume.price.toFixed(0)}</p>
+            )}
+
+            {/* Footer / Specs & Add to Cart */}
+            <div className="pt-8 border-t border-elix-gold/10 flex flex-col sm:flex-row items-center justify-between gap-8">
+              <div className="flex items-center gap-10">
+                <div className="space-y-1 text-center sm:text-left">
+                  <p className="text-[10px] font-bold tracking-widest text-elix-gold/40 uppercase">Presentación</p>
+                  <p className="text-2xl text-elix-bone font-display tracking-tight">
+                    {currentPerfume.size_ml}ml <span className="text-sm text-elix-bone/40 font-sans tracking-normal italic block sm:inline">— Extracto de Perfume</span>
+                  </p>
+                </div>
+                <div className="text-center sm:text-right">
+                  <p className="text-[10px] font-bold tracking-widest text-elix-gold/40 uppercase">Precio</p>
+                  <p className="text-4xl text-elix-gold font-display tracking-tight">${currentPerfume.price.toFixed(0)}</p>
+                </div>
               </div>
+
+              <button
+                onClick={handleAddToCart}
+                className="w-full sm:w-auto group relative overflow-hidden rounded-full bg-elix-gold px-8 py-4 text-sm font-bold tracking-[0.2em] text-elix-green uppercase transition-all hover:bg-elix-bone hover:shadow-[0_0_25px_rgba(212,175,55,0.4)] active:scale-95 flex items-center justify-center gap-3"
+              >
+                <ShoppingCart className="w-4 h-4 transition-transform group-hover:-translate-y-1" />
+                <span>Añadir al Carrito</span>
+              </button>
             </div>
 
           </div>

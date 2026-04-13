@@ -9,11 +9,14 @@ import { PerfumeDetailsModal } from "@/components/perfume-details-modal";
 import { Sparkles, Eye, Check } from "lucide-react";
 import { toast } from "sonner";
 
-type Props = { perfume: CatalogPerfume };
+type Props = { 
+  perfume: CatalogPerfume;
+  allPerfumes?: CatalogPerfume[];
+};
 
 const PYRAMID_ORDER = ["top", "heart", "base"] as const;
 
-export function ProductCard({ perfume }: Props) {
+export function ProductCard({ perfume, allPerfumes }: Props) {
   const { addOrUpdate } = useCart();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [qty, setQty] = useState(1);
@@ -167,6 +170,7 @@ export function ProductCard({ perfume }: Props) {
 
       <PerfumeDetailsModal 
         perfume={perfume}
+        allPerfumes={allPerfumes}
         isOpen={detailsOpen}
         onClose={() => setDetailsOpen(false)}
       />
