@@ -19,6 +19,22 @@ export function ConsultForm({ lines, onSuccess }: Props) {
   );
   const [message, setMessage] = useState("");
 
+  const formatPhone = (value: string) => {
+    const digits = value.replace(/\D/g, "");
+    if (digits.length <= 4) {
+      return digits;
+    } else {
+      return `${digits.slice(0, 4)}-${digits.slice(4, 8)}`;
+    }
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhone(e.target.value);
+    if (formatted.replace("-", "").length <= 8) {
+      setCustomerPhone(formatted);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (lines.length === 0) {
@@ -26,6 +42,13 @@ export function ConsultForm({ lines, onSuccess }: Props) {
       setStatus("err");
       return;
     }
+
+    if (customerPhone.replace("-", "").length < 8) {
+      setMessage("El número de teléfono debe tener 8 dígitos.");
+      setStatus("err");
+      return;
+    }
+
     setStatus("loading");
     setMessage("");
     try {
@@ -50,14 +73,13 @@ export function ConsultForm({ lines, onSuccess }: Props) {
         throw new Error(data.error ?? "No se pudo enviar la solicitud.");
       }
       setStatus("ok");
-      setMessage("¡Solicitud enviada! Redirigiendo a WhatsApp...");
+      setMessage("¡Pedido enviado! Redirigiendo a WhatsApp...");
       
       // WhatsApp redirection
       const phone = "50377337519"; 
       const itemsList = lines.map(l => `- ${l.name} (${l.sizeMl}ml) x${l.quantity}`).join("\n");
-      const total = lines.reduce((s, l) => s + l.price * l.quantity, 0);
       
-      const waMessage = `Hola, mi nombre es ${customerName.trim()}.\n\nMe gustaría solicitar una consulta para los siguientes perfumes:\n\n${itemsList}${notes.trim() ? `\n\nNotas adicionales: ${notes.trim()}` : ""}\n\nQuedo atento(a) a su respuesta para coordinar los detalles.`;
+      const waMessage = `Hola, mi nombre es ${customerName.trim()}.\n\nMe gustaría realizar un pedido de los siguientes perfumes:\n\n${itemsList}${notes.trim() ? `\n\nNotas adicionales: ${notes.trim()}` : ""}\n\nQuedo atento(a) a su respuesta para coordinar los detalles.`;
       
       const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(waMessage)}`;
       window.open(waUrl, "_blank");
@@ -76,7 +98,7 @@ export function ConsultForm({ lines, onSuccess }: Props) {
     } catch (err) {
       setStatus("err");
       setMessage(
-        err instanceof Error ? err.message : "Error al enviar la solicitud.",
+        err instanceof Error ? err.message : "Error al enviar el pedido.",
       );
     }
   };
@@ -126,10 +148,10 @@ export function ConsultForm({ lines, onSuccess }: Props) {
               name="customer_phone"
               type="tel"
               required
-              placeholder="+57 300..."
+              placeholder="7777-7777"
               autoComplete="tel"
               value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
+              onChange={handlePhoneChange}
               className="w-full rounded-xl border border-elix-gold/10 bg-elix-green/40 px-3 py-2 text-sm text-elix-bone placeholder:text-elix-bone/20 outline-none transition-all focus:border-elix-gold/40 focus:bg-elix-green/60 sm:px-4 sm:py-3"
             />
           </div>
@@ -169,12 +191,12 @@ export function ConsultForm({ lines, onSuccess }: Props) {
           ) : status === "ok" ? (
             <>
               <CheckCircle2 className="w-4 h-4" />
-              <span>Enviado con éxito</span>
+              <span>Pedido realizado</span>
             </>
           ) : (
             <>
               <Send className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-              <span>Solicitar Consulta</span>
+              <span>Realizar Pedido</span>
             </>
           )}
         </div>

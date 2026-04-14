@@ -132,7 +132,11 @@ export function PerfumeCatalog({ initialPerfumes }: Props) {
       ) : (
         <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-2">
           {filteredPerfumes.map((perfume) => (
-            <ProductCard key={perfume.id} perfume={perfume} />
+            <ProductCard 
+              key={perfume.id} 
+              perfume={perfume} 
+              allPerfumes={initialPerfumes} 
+            />
           ))}
         </div>
       )}
