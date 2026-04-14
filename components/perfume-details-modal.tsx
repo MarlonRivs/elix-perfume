@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { X, Sparkles, Droplets, Wind, Layers, ShoppingCart, Check } from "lucide-react";
+import { X, Sparkles, Droplets, Wind, Layers, ShoppingCart, Check, Minus, Plus } from "lucide-react";
 import type { CatalogPerfume } from "@/lib/types/database";
 import { pyramidSectionLabel } from "@/lib/perfume-pyramid";
 import { useEffect, useMemo, useState } from "react";
@@ -21,9 +21,12 @@ export function PerfumeDetailsModal({ perfume: initialPerfume, allPerfumes, isOp
   const { addOrUpdate } = useCart();
   const [currentPerfume, setCurrentPerfume] = useState(initialPerfume);
 
+  const [quantity, setQuantity] = useState(1);
+
   useEffect(() => {
     setCurrentPerfume(initialPerfume);
-  }, [initialPerfume]);
+    setQuantity(1);
+  }, [initialPerfume, isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -55,14 +58,14 @@ export function PerfumeDetailsModal({ perfume: initialPerfume, allPerfumes, isOp
   }, [currentPerfume.pyramidByLevel]);
 
   const handleAddToCart = () => {
-    addOrUpdate(currentPerfume.id, 1, {
+    addOrUpdate(currentPerfume.id, quantity, {
       name: currentPerfume.name,
       price: currentPerfume.price,
       sizeMl: currentPerfume.size_ml,
     });
     
     toast.success(`${currentPerfume.name} añadido`, {
-      description: `1 un. de ${currentPerfume.size_ml}ml`,
+      description: `${quantity} un. de ${currentPerfume.size_ml}ml`,
       icon: <Check className="w-4 h-4 text-elix-gold" />,
       duration: 2000,
     });
@@ -98,24 +101,36 @@ export function PerfumeDetailsModal({ perfume: initialPerfume, allPerfumes, isOp
           <X className="w-6 h-6" />
         </button>
 
-        <div className="flex flex-col lg:grid lg:grid-cols-[1fr_1.5fr] flex-1 overflow-y-auto custom-scrollbar">
+        <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
           
           {/* Left Side: Image & Highlights - Sticky on Desktop */}
-          <div className="relative h-[350px] shrink-0 lg:h-full lg:sticky lg:top-0 bg-elix-green/30">
-            {imageUrl ? (
-              <Image
-                src={imageUrl}
-                alt={currentPerfume.name}
-                fill
-                className="object-contain p-8 lg:p-12 drop-shadow-2xl"
-                sizes="(max-width: 1024px) 100vw, 40vw"
-              />
-            ) : null}
-            <div className="absolute inset-0 bg-gradient-to-t from-elix-green/60 to-transparent" />
+          <div className="relative h-[450px] shrink-0 lg:h-full lg:w-[50%] bg-gradient-to-br from-elix-green/40 to-elix-green/10 border-r border-elix-gold/10">
+            <div className="lg:sticky lg:top-0 h-full w-full flex items-center justify-center">
+              {imageUrl ? (
+                <div className="relative w-full h-full p-4 lg:p-6 group/img">
+                  {/* Subtle glow effect behind image */}
+                  <div className="absolute inset-0 bg-elix-gold/5 blur-[120px] rounded-full scale-90 group-hover/img:scale-100 transition-transform duration-1000" />
+                  
+                  <Image
+                    src={imageUrl}
+                    alt={currentPerfume.name}
+                    fill
+                    className="object-contain p-2 lg:p-4 drop-shadow-[0_25px_60px_rgba(0,0,0,0.6)] hover:scale-[1.03] transition-transform duration-700 ease-out"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    priority
+                  />
+                </div>
+              ) : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-elix-green/80 via-transparent to-transparent pointer-events-none" />
+              
+              {/* Decorative elements */}
+              <div className="absolute top-8 left-8 w-12 h-12 border-t border-l border-elix-gold/20 rounded-tl-2xl hidden lg:block" />
+              <div className="absolute bottom-8 right-8 w-12 h-12 border-b border-r border-elix-gold/20 rounded-br-2xl hidden lg:block" />
+            </div>
           </div>
 
           {/* Right Side: Details */}
-          <div className="flex flex-col p-6 sm:p-10 lg:p-12 space-y-8 lg:space-y-10">
+          <div className="flex-1 overflow-y-auto custom-scrollbar p-6 sm:p-10 lg:p-12 space-y-8 lg:space-y-10">
             
             {/* Header */}
             <div className="space-y-3">
@@ -228,8 +243,8 @@ export function PerfumeDetailsModal({ perfume: initialPerfume, allPerfumes, isOp
             )}
 
             {/* Footer / Specs & Add to Cart */}
-            <div className="pt-8 border-t border-elix-gold/10 flex flex-col sm:flex-row items-center justify-between gap-8">
-              <div className="flex items-center gap-10">
+            <div className="pt-8 border-t border-elix-gold/10 flex flex-col gap-10">
+              <div className="flex flex-wrap items-center justify-center sm:justify-between gap-8">
                 <div className="space-y-1 text-center sm:text-left">
                   <p className="text-[10px] font-bold tracking-widest text-elix-gold/40 uppercase">Presentación</p>
                   <p className="text-2xl text-elix-bone font-display tracking-tight">
@@ -238,17 +253,38 @@ export function PerfumeDetailsModal({ perfume: initialPerfume, allPerfumes, isOp
                 </div>
                 <div className="text-center sm:text-right">
                   <p className="text-[10px] font-bold tracking-widest text-elix-gold/40 uppercase">Precio</p>
-                  <p className="text-4xl text-elix-gold font-display tracking-tight">${currentPerfume.price.toFixed(0)}</p>
+                  <p className="text-5xl text-elix-gold font-display tracking-tight">${currentPerfume.price.toFixed(0)}</p>
                 </div>
               </div>
 
-              <button
-                onClick={handleAddToCart}
-                className="w-full sm:w-auto group relative overflow-hidden rounded-full bg-elix-gold px-8 py-4 text-sm font-bold tracking-[0.2em] text-elix-green uppercase transition-all hover:bg-elix-bone hover:shadow-[0_0_25px_rgba(212,175,55,0.4)] active:scale-95 flex items-center justify-center gap-3"
-              >
-                <ShoppingCart className="w-4 h-4 transition-transform group-hover:-translate-y-1" />
-                <span>Añadir al Carrito</span>
-              </button>
+              <div className="flex items-center gap-3 w-full">
+                {/* Quantity Selector */}
+                <div className="flex items-center bg-elix-green/50 border border-elix-gold/20 rounded-full p-1 h-14 shrink-0">
+                  <button
+                    onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-elix-gold/60 hover:text-elix-gold hover:bg-elix-gold/10 transition-colors"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="w-10 text-center font-display text-xl text-elix-bone">
+                    {quantity}
+                  </span>
+                  <button
+                    onClick={() => setQuantity(q => q + 1)}
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-elix-gold/60 hover:text-elix-gold hover:bg-elix-gold/10 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <button
+                  onClick={handleAddToCart}
+                  className="flex-1 group relative overflow-hidden rounded-full bg-elix-gold px-4 py-4 h-14 text-[10px] sm:text-xs font-bold tracking-[0.15em] sm:tracking-[0.25em] text-elix-green uppercase transition-all hover:bg-elix-bone hover:shadow-[0_0_25px_rgba(212,175,55,0.4)] active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <ShoppingCart className="w-4 h-4 transition-transform group-hover:-translate-y-1" />
+                  <span>Agregar</span>
+                </button>
+              </div>
             </div>
 
           </div>
