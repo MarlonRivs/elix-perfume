@@ -54,6 +54,16 @@ const nextConfig: NextConfig = {
         hostname: "www.myperfumeshop.qa",
         pathname: "/**",
       },
+      {
+        protocol: "https" as const,
+        hostname: "cdn.cloudbf.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https" as const,
+        hostname: "img.freepik.com",
+        pathname: "/**",
+      },
     ],
   },
 };

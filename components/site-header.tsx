@@ -22,6 +22,11 @@ export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
+  // NO mostrar header en rutas de admin y login
+  if (pathname.startsWith('/admin') || pathname === '/login') {
+    return null;
+  }
+
   useEffect(() => {
     if (totalItems > 0) {
       setIsAnimating(true);

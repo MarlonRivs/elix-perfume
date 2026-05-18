@@ -1,4 +1,15 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+
 export function SiteFooter() {
+  const pathname = usePathname()
+
+  // NO mostrar footer en rutas de admin y login
+  if (pathname.startsWith('/admin') || pathname === '/login') {
+    return null
+  }
+
   return (
     <footer
       id="contacto"
@@ -20,5 +31,5 @@ export function SiteFooter() {
         </p>
       </div>
     </footer>
-  );
+  )
 }

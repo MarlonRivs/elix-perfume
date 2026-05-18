@@ -5,22 +5,25 @@ export default function NosostrosPage() {
   return (
     <div className="bg-elix-green min-h-screen">
       {/* Hero Section */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden border-b border-elix-gold/20">
+      <section className="relative h-[65vh] flex items-center justify-center overflow-hidden border-b border-elix-gold/20 bg-[#0a0a0a]">
         <div className="absolute inset-0">
           <Image 
-            src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&q=80" 
+            src="/assets/images/nosotros.webp" 
             alt="Fondo Nosotros"
             fill
             priority
-            className="object-cover opacity-40 grayscale-[0.2]"
+            className="object-contain object-center opacity-70 scale-95 blur-[2px] md:blur-0"
           />
+          {/* Edge blurring/vignette effect */}
+          <div className="absolute inset-0 shadow-[inset_0_0_100px_rgba(10,10,10,1)] md:shadow-[inset_0_0_200px_rgba(10,10,10,1)]" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-elix-green/60 via-elix-green/20 to-elix-green"></div>
-        <div className="relative z-10 text-center px-4">
-          <h1 className="font-display text-5xl md:text-7xl text-elix-gold mb-4 drop-shadow-lg">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/95 via-[#0a0a0a]/20 to-elix-green"></div>
+        <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
+          <h1 className="font-display text-6xl md:text-8xl text-elix-gold mb-6 drop-shadow-2xl tracking-tight">
             Nuestra Esencia
           </h1>
-          <p className="text-elix-bone/80 text-lg md:text-xl max-w-2xl mx-auto font-light tracking-wide">
+          <div className="w-24 h-px bg-elix-gold/40 mx-auto mb-8" />
+          <p className="text-elix-bone text-xl md:text-2xl max-w-2xl mx-auto font-light tracking-wide leading-relaxed drop-shadow-md">
             Redefiniendo el lujo olfativo a través de la maestría en contratipos de alta gama.
           </p>
         </div>
